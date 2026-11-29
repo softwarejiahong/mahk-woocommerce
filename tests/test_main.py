@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import main
 from main import build_customer_payload, read_customers
@@ -75,11 +75,52 @@ class BuildCustomerPayloadTests(unittest.TestCase):
         self.assertEqual(
             payload["meta_data"],
             [
-                {"key": "user_membership_id", "value": "O-1445-23"},
+                {"key": "mahk_membership_id", "value": "O-1445-23"},
                 {"key": "membership_type", "value": "ordinary"},
                 {"key": "membership_expiry_date", "value": "20251231"},
                 {"key": "mobile_whatsapp", "value": "6229818"},
             ],
+        )
+
+
+class WooCommerceClientTests(unittest.TestCase):
+    def test_creates_client_with_v3_and_https_configuration(self) -> None:
+        with (
+            patch.multiple(
+                main,
+                STORE_URL="https://shop.example/",
+                CONSUMER_KEY="ck_test",
+                CONSUMER_SECRET="cs_test",
+            ),
+            patch("main.API") as api_class,
+        ):
+            client = main.create_api_client()
+
+        self.assertIs(client, api_class.return_value)
+        api_class.assert_called_once_with(
+            url="https://shop.example",
+            consumer_key="ck_test",
+            consumer_secret="cs_test",
+            wp_api=True,
+            version="wc/v3",
+            timeout=30,
+            verify_ssl=True,
+            query_string_auth=False,
+        )
+
+    def test_posts_customer_and_returns_created_id(self) -> None:
+        client = Mock()
+        client.post.return_value.status_code = 201
+        client.post.return_value.json.return_value = {"id": 123}
+        payload = {"email": "elaine@example.com"}
+
+        customer_id = main.create_customer(client, payload)
+
+        self.assertEqual(customer_id, 123)
+        client.post.assert_called_once_with(
+            "customers",
+            payload,
+            allow_redirects=False,
         )
 
 

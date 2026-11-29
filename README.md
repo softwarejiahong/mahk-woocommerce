@@ -1,7 +1,7 @@
 # Import members as WooCommerce customers
 
 `main.py` reads a CSV export and creates one WooCommerce customer per row. It
-uses only Python's standard library.
+uses the `woocommerce` Python client for the REST API.
 
 The CSV must include these headers (column order does not matter):
 
@@ -16,8 +16,8 @@ and membership IDs are kept as text.
 The script maps the applicant's first word to WooCommerce `first_name` and the
 remaining name to `last_name`. Email is stored as the customer email; the phone
 number is stored as the billing phone and as `mobile_whatsapp` metadata. The
-three membership fields are saved as customer metadata with their original
-column names.
+membership ID is stored as `mahk_membership_id` metadata, and the membership
+type and expiry date are stored under their column names.
 
 ## Run
 
