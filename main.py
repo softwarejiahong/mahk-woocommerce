@@ -81,7 +81,7 @@ def build_customer_payload(customer: dict[str, str]) -> dict[str, object]:
         "last_name": last_name,
         "billing": {"phone": customer["mobile_whatsapp"]},
         "meta_data": [
-            {"key": "user_membership_id", "value": customer["user_membership_id"]},
+            {"key": "mahk_membership_id", "value": customer["user_membership_id"]},
             {"key": "membership_type", "value": customer["membership_type"]},
             {
                 "key": "membership_expiry_date",
