@@ -38,3 +38,8 @@ if __name__ == "__main__":
         largest_sequence_number = df['sequence_number'].max()
         print(df.head())
         print(f"Largest sequence number: {largest_sequence_number}")
+        # sort the data by sequence_number in descending order
+        df = df.sort_values(by='sequence_number', ascending=False)
+        # save the data to a new CSV file
+        output_file = "data/processed_data.csv"
+        df.to_csv(output_file, index=False)
